@@ -39,8 +39,10 @@ Open `osint-dorking-tool.html` in any modern browser. No installation or server 
 
 ## Screenshot
 
-<!-- Add a screenshot of the tool in action here -->
-`![DORK//FILE screenshot](screenshot.png)`
+<img width="859" height="867" alt="image" src="https://github.com/user-attachments/assets/afbcab8d-8ab2-4fe6-9010-54c4910cf11c" />
+<img width="856" height="483" alt="image" src="https://github.com/user-attachments/assets/144c2201-1682-4af2-93ff-e83ba7a3ecf4" />
+<img width="693" height="908" alt="image" src="https://github.com/user-attachments/assets/200d60e3-52f4-40c6-8a44-1fa63d1f5a12" />
+
 
 ## Disclaimer
 
@@ -51,6 +53,3 @@ This tool is intended **for authorized research and educational OSINT practice o
 Built by [Rakshitha D H](https://www.linkedin.com/in/rakshithadh/) — cybersecurity graduate, OSINT enthusiast.
 More on [Medium](https://medium.com/@rkraksha).
 
-## License
-
-MIT
