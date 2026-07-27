@@ -1,0 +1,480 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --ink: #EDEAE0;
+    --ink-dim: #A8A296;
+    --bg: #15140F;
+    --bg-panel: #1C1B15;
+    --bg-panel-raised: #232219;
+    --line: #33311F;
+    --amber: #E8A33D;
+    --amber-dim: #8A6423;
+    --redact: #0B0A08;
+    --stamp-red: #B84A3E;
+  }
+
+  * { box-sizing: border-box; }
+
+  #osint-root {
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(232,163,61,0.05), transparent 40%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100%;
+    padding: 40px 20px 60px;
+    position: relative;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  /* Header */
+  .case-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+  }
+  .case-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--ink);
+  }
+  .case-title span { color: var(--amber); }
+  .case-sub {
+    font-size: 12.5px;
+    color: var(--ink-dim);
+    margin-top: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .stamp {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--stamp-red);
+    border: 1.5px solid var(--stamp-red);
+    padding: 5px 9px;
+    border-radius: 2px;
+    transform: rotate(4deg);
+    letter-spacing: 1.5px;
+    opacity: 0.85;
+    white-space: nowrap;
+  }
+
+  /* Input panel */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 22px;
+    margin-bottom: 24px;
+  }
+  .field-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--amber-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
+  }
+  textarea {
+    width: 100%;
+    background: var(--redact);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.5;
+    padding: 12px 14px;
+    border-radius: 2px;
+    resize: vertical;
+    min-height: 72px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  textarea:focus { border-color: var(--amber-dim); }
+  textarea::placeholder { color: #4A4739; }
+
+  .row { display: flex; gap: 12px; margin-top: 14px; align-items: center; }
+
+  select {
+    background: var(--redact);
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    padding: 9px 10px;
+    border-radius: 2px;
+    outline: none;
+  }
+
+  button.run {
+    background: var(--amber);
+    color: #1A1608;
+    border: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    padding: 10px 20px;
+    border-radius: 2px;
+    cursor: pointer;
+    margin-left: auto;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  button.run:hover:not(:disabled) { background: #F4B75A; }
+  button.run:active:not(:disabled) { transform: scale(0.98); }
+  button.run:disabled { background: var(--amber-dim); cursor: default; opacity: 0.6; }
+
+  .error-box {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: var(--stamp-red);
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* Results / case files */
+  .files { display: flex; flex-direction: column; gap: 16px; }
+
+  .file {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+    animation: fileIn 0.4s ease both;
+  }
+  @keyframes fileIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .file::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--amber-dim) 0 6px, transparent 6px 12px);
+  }
+
+  .file-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px 0;
+  }
+  .file-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-dim);
+    letter-spacing: 1px;
+  }
+  .file-explain {
+    font-size: 12.5px;
+    color: var(--ink-dim);
+    padding: 6px 16px 0;
+    line-height: 1.5;
+  }
+
+  .query-box {
+    margin: 12px 16px 14px;
+    background: var(--redact);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 13px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--amber);
+    word-break: break-word;
+    position: relative;
+  }
+
+  /* redaction sweep */
+  .redact-sweep {
+    position: absolute;
+    inset: 0;
+    background: var(--redact);
+    transform-origin: left;
+    animation: sweep 0.6s ease forwards;
+  }
+  @keyframes sweep { to { transform: scaleX(0); } }
+
+  .file-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 16px 14px;
+  }
+  .action-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-dim);
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .action-btn:hover { border-color: var(--amber-dim); color: var(--amber); }
+
+  /* empty state */
+  .empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--ink-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    border: 1px dashed var(--line);
+    border-radius: 3px;
+    line-height: 1.7;
+  }
+  .empty b { color: var(--amber-dim); }
+
+  /* loading */
+  .loading-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-dim);
+    padding: 4px 0 0;
+  }
+  .loading-dots span {
+    display: inline-block;
+    width: 5px; height: 5px;
+    background: var(--amber);
+    border-radius: 50%;
+    margin-right: 3px;
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+  .footnote {
+    margin-top: 30px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: #4A4739;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 480px) {
+    .case-header { flex-direction: column; gap: 10px; }
+    .row { flex-wrap: wrap; }
+    button.run { margin-left: 0; width: 100%; }
+  }
+</style>
+
+<div id="osint-root">
+  <div class="wrap">
+    <div class="case-header">
+      <div>
+        <div class="case-title">DORK<span>//</span>FILE</div>
+        <div class="case-sub">natural language &rarr; search operator construction</div>
+      </div>
+      <div class="stamp">OSINT USE</div>
+    </div>
+
+    <div class="panel">
+      <label class="field-label">Describe what you're looking for</label>
+      <textarea id="nlInput" placeholder="e.g. Find PDF resumes mentioning 'penetration testing' hosted on .edu sites, excluding LinkedIn"></textarea>
+      <div class="row">
+        <select id="engineSelect">
+          <option value="google">Google syntax</option>
+          <option value="bing">Bing syntax</option>
+          <option value="duckduckgo">DuckDuckGo syntax</option>
+        </select>
+        <button class="run" id="runBtn">CONSTRUCT QUERY</button>
+      </div>
+      <div class="error-box" id="errorBox"></div>
+      <div class="loading-row" id="loadingRow" style="display:none;">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+        <span id="loadingText">parsing intent...</span>
+      </div>
+    </div>
+
+    <div class="files" id="filesContainer">
+      <div class="empty" id="emptyState">
+        No case files yet.<br>
+        Describe a target above &mdash; try <b>"site:github.com API keys filetype:env"</b> in plain English.
+      </div>
+    </div>
+
+    <div class="footnote">FOR AUTHORIZED RESEARCH & EDUCATIONAL OSINT PRACTICE ONLY</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const root = document.getElementById('osint-root');
+  const nlInput = root.querySelector('#nlInput');
+  const engineSelect = root.querySelector('#engineSelect');
+  const runBtn = root.querySelector('#runBtn');
+  const errorBox = root.querySelector('#errorBox');
+  const loadingRow = root.querySelector('#loadingRow');
+  const loadingText = root.querySelector('#loadingText');
+  const filesContainer = root.querySelector('#filesContainer');
+  const emptyState = root.querySelector('#emptyState');
+
+  let caseCount = 0;
+  const loadingMsgs = ['parsing intent...', 'selecting operators...', 'assembling query...'];
+
+  function engineBase(engine) {
+    if (engine === 'bing') return 'https://www.bing.com/search?q=';
+    if (engine === 'duckduckgo') return 'https://duckduckgo.com/?q=';
+    return 'https://www.google.com/search?q=';
+  }
+
+  async function constructQuery() {
+    const desc = nlInput.value.trim();
+    if (!desc) {
+      errorBox.textContent = 'ERR: describe a target before constructing a query.';
+      errorBox.style.display = 'block';
+      return;
+    }
+    errorBox.style.display = 'none';
+    runBtn.disabled = true;
+    loadingRow.style.display = 'flex';
+
+    let msgIdx = 0;
+    loadingText.textContent = loadingMsgs[0];
+    const loadInterval = setInterval(() => {
+      msgIdx = (msgIdx + 1) % loadingMsgs.length;
+      loadingText.textContent = loadingMsgs[msgIdx];
+    }, 700);
+
+    const engine = engineSelect.value;
+    const engineName = engine === 'bing' ? 'Bing' : engine === 'duckduckgo' ? 'DuckDuckGo' : 'Google';
+
+    const systemPrompt = `You are a search-dorking assistant for OSINT research and education. Given a plain-English description of what someone wants to find, construct a precise ${engineName} search query using standard search operators (site:, filetype:, intitle:, inurl:, "exact phrase", -exclude, OR, AND, *, etc. as supported by ${engineName}).
+
+Respond with ONLY a JSON object, no markdown fences, no preamble, in exactly this shape:
+{"query": "the constructed search query string", "explanation": "one sentence explaining what operators were used and why", "variants": ["alt query 1", "alt query 2"]}
+
+Rules:
+- variants should be 1-2 alternative phrasings/operator combinations, can be empty array if not useful
+- Keep the query on a single line, no line breaks
+- Only construct queries for legitimate research, security research, recon of your own assets, or publicly available information discovery. If the request seeks to access clearly illegal content (e.g. child exploitation material, stolen credentials/databases, hacking into specific named individuals' private accounts), respond instead with {"query": "", "explanation": "This request isn't something I can help construct a query for.", "variants": []}`;
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: [{ role: "user", content: desc }]
+        })
+      });
+
+      const data = await response.json();
+      const textBlock = (data.content || []).find(b => b.type === 'text');
+      if (!textBlock) throw new Error('No response text');
+
+      let clean = textBlock.text.trim().replace(/^```json\s*/i, '').replace(/```\s*$/, '');
+      const parsed = JSON.parse(clean);
+
+      clearInterval(loadInterval);
+      loadingRow.style.display = 'none';
+      runBtn.disabled = false;
+
+      if (!parsed.query) {
+        errorBox.textContent = 'ERR: ' + (parsed.explanation || 'Unable to construct query for this request.');
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      renderFile(parsed, engine);
+      nlInput.value = '';
+    } catch (err) {
+      clearInterval(loadInterval);
+      loadingRow.style.display = 'none';
+      runBtn.disabled = false;
+      errorBox.textContent = 'ERR: could not construct query. ' + (err.message || 'Try again.');
+      errorBox.style.display = 'block';
+      console.error('Dorking tool error:', err);
+    }
+  }
+
+  function renderFile(parsed, engine) {
+    emptyState.style.display = 'none';
+    caseCount++;
+    const num = String(caseCount).padStart(3, '0');
+
+    const fileEl = document.createElement('div');
+    fileEl.className = 'file';
+
+    const searchUrl = engineBase(engine) + encodeURIComponent(parsed.query);
+
+    let variantsHtml = '';
+    if (parsed.variants && parsed.variants.length) {
+      variantsHtml = parsed.variants.map(v => {
+        const url = engineBase(engine) + encodeURIComponent(v);
+        return `<div class="query-box" style="margin-top:0;">${escapeHtml(v)}</div>
+                <div class="file-actions" style="padding-top:0;">
+                  <button class="action-btn copy-variant" data-q="${escapeAttr(v)}">COPY</button>
+                  <a class="action-btn" href="${url}" target="_blank" rel="noopener">OPEN &rarr;</a>
+                </div>`;
+      }).join('');
+    }
+
+    fileEl.innerHTML = `
+      <div class="file-head">
+        <span class="file-num">CASE FILE #${num}</span>
+      </div>
+      <div class="file-explain">${escapeHtml(parsed.explanation || '')}</div>
+      <div class="query-box">
+        <div class="redact-sweep"></div>${escapeHtml(parsed.query)}
+      </div>
+      <div class="file-actions">
+        <button class="action-btn copy-main">COPY</button>
+        <a class="action-btn" href="${searchUrl}" target="_blank" rel="noopener">OPEN IN ${engine === 'bing' ? 'BING' : engine === 'duckduckgo' ? 'DDG' : 'GOOGLE'} &rarr;</a>
+      </div>
+      ${variantsHtml}
+    `;
+
+    fileEl.querySelector('.copy-main').addEventListener('click', (e) => {
+      navigator.clipboard.writeText(parsed.query).then(() => flashCopied(e.target));
+    });
+    fileEl.querySelectorAll('.copy-variant').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        navigator.clipboard.writeText(btn.getAttribute('data-q')).then(() => flashCopied(e.target));
+      });
+    });
+
+    filesContainer.insertBefore(fileEl, filesContainer.firstChild);
+  }
+
+  function flashCopied(btn) {
+    const orig = btn.textContent;
+    btn.textContent = 'COPIED';
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  }
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+  function escapeAttr(str) {
+    return String(str).replace(/"/g, '&quot;');
+  }
+
+  runBtn.addEventListener('click', constructQuery);
+  nlInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) constructQuery();
+  });
+})();
+</script>
